@@ -233,6 +233,11 @@ function Index() {
           </a>
         </div>
       </div>
+
+      <div className="relative z-10">
+        <Footer />
+      </div>
+      <CartDrawer />
     </div>
   );
 }
