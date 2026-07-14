@@ -145,13 +145,13 @@ function Index() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4 opacity-0 animate-fade-up-delay-3 sm:gap-6 lg:mt-10">
-            <a
-              href="#"
+            <Link
+              to="/menu"
               className="group inline-flex items-center gap-2 bg-orange-600 px-5 py-3 font-inter text-[11px] uppercase tracking-widest text-white transition-colors hover:bg-orange-700 sm:px-7 sm:py-4 sm:text-xs"
             >
               Explore Menu
               <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-            </a>
+            </Link>
 
             <div className="hidden items-center gap-3 sm:flex">
               <Star className="h-8 w-8 fill-yellow-500/40 text-yellow-500/80" />
