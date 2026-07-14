@@ -1,24 +1,212 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { ArrowRight, Star, Flame, X } from "lucide-react";
+import heroVideo from "@/assets/hero-food.mp4.asset.json";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "ALT HUB — Unrivaled Culinary Experience" },
+      {
+        name: "description",
+        content:
+          "ALT HUB crafts mouth-watering culinary masterpieces that redefine cravings. Explore our signature menu, locations, and reserve your table.",
+      },
+      { property: "og:title", content: "ALT HUB — Unrivaled Culinary Experience" },
+      {
+        property: "og:description",
+        content: "A premium culinary brand crafting dishes that redefine cravings.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const navLinks = ["Menu", "Locations", "Our Story", "Reservations"];
+const stats = [
+  { value: "50+", label: "Signature Dishes" },
+  { value: "100%", label: "Fresh Ingredients" },
+  { value: "10k+", label: "Happy Guests" },
+];
+
 function Index() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
+    <div className="relative min-h-screen w-full overflow-hidden bg-black">
+      {/* Background video */}
+      <video
+        className="absolute inset-0 h-full w-full object-cover"
+        src={heroVideo.url}
+        autoPlay
+        muted
+        loop
+        playsInline
       />
+      <div className="absolute inset-0 bg-black/55" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/20 to-black/80" />
+
+      {/* Navbar */}
+      <nav className="relative z-20 flex items-center justify-between px-6 py-5 sm:px-10 lg:px-16 lg:py-7">
+        <a
+          href="/"
+          className="font-bebas text-3xl uppercase tracking-widest text-white sm:text-4xl"
+        >
+          ALT HUB
+        </a>
+
+        <div className="hidden items-center gap-10 md:flex">
+          {navLinks.map((link) => (
+            <a
+              key={link}
+              href="#"
+              className="font-inter text-sm uppercase tracking-widest text-white/80 transition-colors hover:text-white"
+            >
+              {link}
+            </a>
+          ))}
+        </div>
+
+        <a
+          href="#"
+          className="group hidden items-center gap-2 border border-white/30 px-6 py-3 font-inter text-xs uppercase tracking-widest text-white transition-all hover:border-white/60 hover:bg-white/10 md:inline-flex"
+        >
+          Order Now
+          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+        </a>
+
+        <button
+          type="button"
+          aria-label="Open menu"
+          onClick={() => setMenuOpen(true)}
+          className="flex flex-col space-y-1.5 md:hidden"
+        >
+          <div className="h-0.5 w-6 bg-white" />
+          <div className="h-0.5 w-6 bg-white" />
+          <div className="h-0.5 w-4 bg-white" />
+        </button>
+      </nav>
+
+      {/* Hero Content */}
+      <main className="relative z-10 flex min-h-[calc(100vh-6rem)] items-center px-6 sm:px-10 lg:px-16">
+        <div className="w-full max-w-5xl">
+          <div className="mb-6 flex items-center gap-3 opacity-0 animate-fade-up lg:mb-8">
+            <Flame className="h-4 w-4 text-orange-500" />
+            <span className="font-inter text-xs uppercase tracking-[0.3em] text-white/80 sm:text-sm">
+              Unrivaled Culinary Experience
+            </span>
+          </div>
+
+          <h1 className="font-bebas uppercase text-white opacity-0 animate-fade-up-delay-1">
+            <span className="block text-[clamp(3.5rem,10vw,8.5rem)] leading-[0.85]">
+              Savor.
+            </span>
+            <span className="block text-[clamp(3.5rem,10vw,8.5rem)] leading-[0.85]">
+              Indulge.
+            </span>
+            <span className="block text-[clamp(3.5rem,10vw,8.5rem)] leading-[0.85]">
+              Repeat.
+            </span>
+          </h1>
+
+          <p className="mt-6 max-w-md font-inter text-sm leading-relaxed text-white/70 opacity-0 animate-fade-up-delay-2 sm:text-base lg:mt-8">
+            We craft mouth-watering culinary masterpieces
+            <br />
+            that don't just satisfy cravings —{" "}
+            <span className="font-semibold text-white">they redefine them.</span>
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-4 opacity-0 animate-fade-up-delay-3 sm:gap-6 lg:mt-10">
+            <a
+              href="#"
+              className="group inline-flex items-center gap-2 bg-orange-600 px-5 py-3 font-inter text-[11px] uppercase tracking-widest text-white transition-colors hover:bg-orange-700 sm:px-7 sm:py-4 sm:text-xs"
+            >
+              Explore Menu
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+            </a>
+
+            <div className="hidden items-center gap-3 sm:flex">
+              <Star className="h-8 w-8 fill-yellow-500/40 text-yellow-500/80" />
+              <div className="flex flex-col">
+                <span className="font-inter text-xs uppercase tracking-wider text-white/60">
+                  Top-Rated
+                </span>
+                <span className="font-inter text-xs uppercase tracking-wider text-white/60">
+                  Gastronomy Hub
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-wrap gap-6 opacity-0 animate-fade-up-delay-4 sm:mt-10 sm:gap-12 lg:mt-14 lg:gap-16">
+            {stats.map((s) => (
+              <div key={s.label}>
+                <div className="font-inter text-2xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+                  {s.value}
+                </div>
+                <div className="mt-1 font-inter text-[9px] uppercase tracking-widest text-white/50 sm:text-xs">
+                  {s.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </main>
+
+      {/* Mobile Menu Overlay */}
+      <div
+        className={`fixed inset-0 z-50 bg-black/95 backdrop-blur-sm transition-all duration-500 md:hidden ${
+          menuOpen ? "visible opacity-100" : "invisible opacity-0"
+        }`}
+      >
+        <div className="flex items-center justify-between px-6 py-5 sm:px-10">
+          <span className="font-bebas text-3xl uppercase tracking-widest text-white sm:text-4xl">
+            ALT HUB
+          </span>
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setMenuOpen(false)}
+            className="text-white"
+          >
+            <X className="h-7 w-7" />
+          </button>
+        </div>
+
+        <div className="flex flex-col items-start gap-6 px-6 pt-16 sm:px-10">
+          {navLinks.map((link, i) => (
+            <a
+              key={link}
+              href="#"
+              onClick={() => setMenuOpen(false)}
+              className="font-bebas text-5xl uppercase text-white transition-all duration-500 sm:text-6xl"
+              style={{
+                transitionDelay: `${i * 80 + 100}ms`,
+                opacity: menuOpen ? 1 : 0,
+                transform: menuOpen ? "translateY(0)" : "translateY(20px)",
+              }}
+            >
+              {link}
+            </a>
+          ))}
+
+          <a
+            href="#"
+            onClick={() => setMenuOpen(false)}
+            className="mt-6 inline-flex items-center gap-2 border border-white/30 px-6 py-3 font-inter text-xs uppercase tracking-widest text-white transition-all duration-500 hover:border-white/60 hover:bg-white/10"
+            style={{
+              transitionDelay: `${navLinks.length * 80 + 100}ms`,
+              opacity: menuOpen ? 1 : 0,
+              transform: menuOpen ? "translateY(0)" : "translateY(20px)",
+            }}
+          >
+            Order Now
+            <ArrowRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </div>
     </div>
   );
 }
