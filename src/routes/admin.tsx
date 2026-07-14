@@ -55,7 +55,7 @@ function AdminPage() {
     qc.invalidateQueries({ queryKey: ["admin-orders"] });
   };
 
-  const updateStatus = async (id: string, status: string) => {
+  const updateStatus = async (id: string, status: "Pending" | "Confirmed" | "Out for Delivery" | "Completed") => {
     const { error } = await supabase.from("orders").update({ status }).eq("id", id);
     if (error) return toast.error(error.message);
     toast.success(`Status: ${status}`);

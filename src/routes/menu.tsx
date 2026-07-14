@@ -128,7 +128,7 @@ function MenuPage() {
         {categories.map((cat) => (
           <section
             key={cat}
-            ref={(el) => {
+            ref={(el: HTMLDivElement | null) => {
               catRefs.current[cat] = el;
             }}
             className="scroll-mt-32"
