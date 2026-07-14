@@ -37,6 +37,8 @@ const stats = [
 
 function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { count, setOpen: openCart } = useCart();
+  const { user } = useAuth();
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-black">
@@ -62,7 +64,8 @@ function Index() {
         </a>
 
         <div className="hidden items-center gap-10 md:flex">
-          {navLinks.map((link) => (
+          <Link to="/menu" className="font-inter text-sm uppercase tracking-widest text-white/80 transition-colors hover:text-white">Menu</Link>
+          {navLinks.slice(1).map((link) => (
             <a
               key={link}
               href="#"
@@ -73,13 +76,32 @@ function Index() {
           ))}
         </div>
 
-        <a
-          href="#"
-          className="group hidden items-center gap-2 border border-white/30 px-6 py-3 font-inter text-xs uppercase tracking-widest text-white transition-all hover:border-white/60 hover:bg-white/10 md:inline-flex"
-        >
-          Order Now
-          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-        </a>
+        <div className="hidden items-center gap-3 md:flex">
+          <Link
+            to={user ? "/menu" : "/auth"}
+            className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/70 hover:text-white font-inter"
+          >
+            <User className="h-3.5 w-3.5" />
+            {user ? "Account" : "Sign in"}
+          </Link>
+          <button
+            onClick={() => openCart(true)}
+            className="relative flex items-center gap-2 border border-white/30 px-3 py-2.5 text-xs uppercase tracking-widest text-white hover:border-white/60 hover:bg-white/10 font-inter"
+          >
+            <ShoppingBag className="h-3.5 w-3.5" />
+            Cart
+            {count > 0 && (
+              <span className="absolute -top-2 -right-2 bg-orange-600 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">{count}</span>
+            )}
+          </button>
+          <Link
+            to="/menu"
+            className="group inline-flex items-center gap-2 bg-orange-600 px-5 py-3 font-inter text-xs uppercase tracking-widest text-white transition-colors hover:bg-orange-700"
+          >
+            Order Now
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
 
         <button
           type="button"
