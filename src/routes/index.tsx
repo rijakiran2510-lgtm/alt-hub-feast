@@ -4,6 +4,7 @@ import { ArrowRight, Star, Flame, X, ShoppingBag, User } from "lucide-react";
 import heroVideo from "@/assets/hero-food.mp4.asset.json";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
+import { MenuSections } from "@/components/MenuSections";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 
