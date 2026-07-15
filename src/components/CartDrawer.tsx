@@ -4,6 +4,7 @@ import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { fmtPrice } from "@/lib/format";
 
 export function CartDrawer() {
   const { items, open, setOpen, setQty, remove, total, clear } = useCart();
@@ -128,7 +129,7 @@ export function CartDrawer() {
             <div className="mt-auto pt-4 border-t border-white/10">
               <div className="flex justify-between text-sm text-white font-inter mb-3">
                 <span>Total</span>
-                <span className="font-semibold">${total.toFixed(2)}</span>
+                <span className="font-semibold">{fmtPrice(total)}</span>
               </div>
               <button
                 type="submit"
@@ -151,7 +152,7 @@ export function CartDrawer() {
                       {i.image_url && <img src={i.image_url} alt={i.name} className="h-16 w-16 object-cover" />}
                       <div className="flex-1">
                         <div className="font-inter text-sm text-white font-medium">{i.name}</div>
-                        <div className="text-xs text-white/60 mt-1">${i.price.toFixed(2)}</div>
+                        <div className="text-xs text-white/60 mt-1">{fmtPrice(i.price)}</div>
                         <div className="mt-2 flex items-center gap-2">
                           <button onClick={() => setQty(i.id, i.quantity - 1)} className="p-1 border border-white/20 text-white/70">
                             <Minus className="h-3 w-3" />
@@ -174,7 +175,7 @@ export function CartDrawer() {
               <footer className="border-t border-white/10 px-6 py-5">
                 <div className="flex justify-between text-sm text-white font-inter mb-3">
                   <span>Subtotal</span>
-                  <span className="font-semibold">${total.toFixed(2)}</span>
+                  <span className="font-semibold">{fmtPrice(total)}</span>
                 </div>
                 <button
                   onClick={startCheckout}
