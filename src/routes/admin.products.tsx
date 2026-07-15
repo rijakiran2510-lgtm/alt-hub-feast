@@ -1,0 +1,318 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { ArrowLeft, Lock, Plus, Pencil, Trash2, X } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/context/AuthContext";
+import { toast } from "sonner";
+import { fmtPrice } from "@/lib/format";
+
+export const Route = createFileRoute("/admin/products")({
+  head: () => ({
+    meta: [{ title: "Menu Management — ALT HUB" }, { name: "robots", content: "noindex" }],
+  }),
+  component: AdminProductsPage,
+});
+
+interface Product {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  category: string;
+  image_url: string | null;
+  is_available: boolean;
+}
+
+const emptyForm = {
+  name: "",
+  description: "",
+  price: "",
+  category: "",
+  image_url: "",
+  is_available: true,
+};
+
+function AdminProductsPage() {
+  const { user, isAdmin, loading } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [editing, setEditing] = useState<Product | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState<typeof emptyForm>(emptyForm);
+  const [saving, setSaving] = useState(false);
+
+  const { data: products = [], isLoading } = useQuery({
+    queryKey: ["admin-products"],
+    enabled: !!isAdmin,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .order("category")
+        .order("name");
+      if (error) throw error;
+      return data as Product[];
+    },
+  });
+
+  const openNew = () => {
+    setEditing(null);
+    setForm(emptyForm);
+    setShowForm(true);
+  };
+  const openEdit = (p: Product) => {
+    setEditing(p);
+    setForm({
+      name: p.name,
+      description: p.description ?? "",
+      price: String(p.price),
+      category: p.category,
+      image_url: p.image_url ?? "",
+      is_available: p.is_available,
+    });
+    setShowForm(true);
+  };
+  const close = () => {
+    setShowForm(false);
+    setEditing(null);
+  };
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    const payload = {
+      name: form.name.trim(),
+      description: form.description.trim() || null,
+      price: Number(form.price),
+      category: form.category.trim(),
+      image_url: form.image_url.trim() || null,
+      is_available: form.is_available,
+    };
+    const { error } = editing
+      ? await supabase.from("products").update(payload).eq("id", editing.id)
+      : await supabase.from("products").insert(payload);
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success(editing ? "Product updated" : "Product created");
+    close();
+    qc.invalidateQueries({ queryKey: ["admin-products"] });
+    qc.invalidateQueries({ queryKey: ["products"] });
+    qc.invalidateQueries({ queryKey: ["home-products"] });
+  };
+
+  const remove = async (p: Product) => {
+    if (!confirm(`Delete "${p.name}"?`)) return;
+    const { error } = await supabase.from("products").delete().eq("id", p.id);
+    if (error) return toast.error(error.message);
+    toast.success("Deleted");
+    qc.invalidateQueries({ queryKey: ["admin-products"] });
+    qc.invalidateQueries({ queryKey: ["products"] });
+  };
+
+  if (loading)
+    return (
+      <div className="min-h-screen bg-neutral-950 grid place-items-center text-white/50 font-inter">
+        Loading...
+      </div>
+    );
+
+  if (!user || !isAdmin) {
+    return (
+      <div className="min-h-screen bg-neutral-950 grid place-items-center px-6 text-center">
+        <div className="max-w-md">
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-orange-600/20">
+            <Lock className="h-8 w-8 text-orange-500" />
+          </div>
+          <h1 className="font-bebas text-5xl uppercase tracking-wider text-white">Access Denied</h1>
+          <p className="mt-3 text-sm text-white/60 font-inter">Admins only.</p>
+          <button
+            onClick={() => navigate({ to: "/" })}
+            className="mt-6 border border-white/20 px-5 py-2.5 text-xs uppercase tracking-widest text-white/80 hover:text-white font-inter"
+          >
+            Go home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const byCategory = products.reduce<Record<string, Product[]>>((acc, p) => {
+    (acc[p.category] ??= []).push(p);
+    return acc;
+  }, {});
+
+  return (
+    <div className="min-h-screen bg-neutral-950 text-white px-6 py-10 sm:px-10">
+      <div className="mx-auto max-w-6xl">
+        <Link
+          to="/admin"
+          className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-white/60 hover:text-white font-inter mb-6"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to orders
+        </Link>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="font-bebas text-5xl uppercase tracking-wider">Menu Management</h1>
+            <p className="text-white/60 font-inter mt-2 text-sm">
+              Add, edit, and remove menu items.
+            </p>
+          </div>
+          <button
+            onClick={openNew}
+            className="inline-flex items-center gap-2 bg-orange-600 px-4 py-2.5 text-xs uppercase tracking-widest hover:bg-orange-700 font-inter"
+          >
+            <Plus className="h-3.5 w-3.5" /> Add product
+          </button>
+        </div>
+
+        <div className="mt-8 space-y-10">
+          {isLoading && <p className="text-white/50 font-inter">Loading...</p>}
+          {Object.entries(byCategory).map(([cat, items]) => (
+            <section key={cat}>
+              <h2 className="font-bebas text-2xl uppercase tracking-widest text-orange-500 mb-3">
+                {cat}
+              </h2>
+              <div className="grid gap-3">
+                {items.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex flex-wrap items-center justify-between gap-4 bg-neutral-900 border border-white/10 px-4 py-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      {p.image_url ? (
+                        <img
+                          src={p.image_url}
+                          alt=""
+                          className="h-12 w-12 object-cover shrink-0"
+                        />
+                      ) : (
+                        <div className="h-12 w-12 bg-white/5 shrink-0" />
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-inter text-sm text-white font-medium truncate">
+                          {p.name}{" "}
+                          {!p.is_available && (
+                            <span className="ml-2 text-[10px] uppercase text-yellow-400">
+                              hidden
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-white/50 truncate">
+                          {p.description ?? "—"}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-inter font-semibold text-orange-500 text-sm">
+                        {fmtPrice(p.price)}
+                      </span>
+                      <button
+                        onClick={() => openEdit(p)}
+                        className="p-2 border border-white/20 hover:border-orange-500"
+                        aria-label="Edit"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        onClick={() => remove(p)}
+                        className="p-2 border border-white/20 hover:border-red-500 hover:text-red-400"
+                        aria-label="Delete"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+
+      {showForm && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 backdrop-blur-sm p-4">
+          <form
+            onSubmit={save}
+            className="w-full max-w-lg bg-neutral-950 border border-white/10 p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-bebas text-2xl uppercase tracking-widest">
+                {editing ? "Edit product" : "New product"}
+              </h2>
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Close"
+                className="text-white/60 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {(
+              [
+                ["name", "Name", "text", true],
+                ["category", "Category", "text", true],
+                ["price", "Price (Rs.)", "number", true],
+                ["image_url", "Image URL", "text", false],
+              ] as const
+            ).map(([k, label, type, req]) => (
+              <label key={k} className="block">
+                <span className="text-xs uppercase tracking-widest text-white/60 font-inter">
+                  {label}
+                </span>
+                <input
+                  type={type}
+                  required={req}
+                  step={type === "number" ? "1" : undefined}
+                  value={form[k] as string}
+                  onChange={(e) => setForm({ ...form, [k]: e.target.value })}
+                  className="mt-1 w-full bg-transparent border border-white/20 px-3 py-2.5 text-sm text-white font-inter focus:border-orange-500 focus:outline-none"
+                />
+              </label>
+            ))}
+
+            <label className="block">
+              <span className="text-xs uppercase tracking-widest text-white/60 font-inter">
+                Description
+              </span>
+              <textarea
+                rows={3}
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                className="mt-1 w-full bg-transparent border border-white/20 px-3 py-2.5 text-sm text-white font-inter focus:border-orange-500 focus:outline-none"
+              />
+            </label>
+
+            <label className="flex items-center gap-2 text-sm text-white/80 font-inter">
+              <input
+                type="checkbox"
+                checked={form.is_available}
+                onChange={(e) => setForm({ ...form, is_available: e.target.checked })}
+              />
+              Available on menu
+            </label>
+
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={close}
+                className="flex-1 border border-white/20 py-3 text-xs uppercase tracking-widest hover:text-white text-white/70 font-inter"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="flex-1 bg-orange-600 py-3 text-xs uppercase tracking-widest hover:bg-orange-700 font-inter disabled:opacity-50"
+              >
+                {saving ? "Saving..." : editing ? "Save changes" : "Create"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

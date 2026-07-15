@@ -5,6 +5,7 @@ import { ShoppingBag, Plus, User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
+import { fmtPrice } from "@/lib/format";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Footer } from "@/components/Footer";
 
@@ -146,7 +147,7 @@ function MenuPage() {
                     <h3 className="font-bebas text-xl uppercase tracking-wider">{p.name}</h3>
                     {p.description && <p className="mt-1 text-xs text-white/50 font-inter line-clamp-2">{p.description}</p>}
                     <div className="mt-4 flex items-center justify-between">
-                      <span className="font-inter font-semibold text-orange-500">${Number(p.price).toFixed(2)}</span>
+                      <span className="font-inter font-semibold text-orange-500">{fmtPrice(p.price)}</span>
                       <button
                         onClick={() => add({ id: p.id, name: p.name, price: Number(p.price), image_url: p.image_url })}
                         className="inline-flex items-center gap-1.5 bg-orange-600 px-3 py-2 text-[10px] uppercase tracking-widest hover:bg-orange-700 font-inter"
