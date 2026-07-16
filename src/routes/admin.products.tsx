@@ -282,7 +282,6 @@ function AdminProductsPage() {
                 ["name", "Name", "text", true],
                 ["category", "Category", "text", true],
                 ["price", "Price (Rs.)", "number", true],
-                ["image_url", "Image URL", "text", false],
               ] as const
             ).map(([k, label, type, req]) => (
               <label key={k} className="block">
@@ -299,6 +298,55 @@ function AdminProductsPage() {
                 />
               </label>
             ))}
+
+            <div className="block">
+              <span className="text-xs uppercase tracking-widest text-white/60 font-inter">
+                Image
+              </span>
+              <div className="mt-1 flex items-center gap-3">
+                {form.image_url ? (
+                  <img
+                    src={form.image_url}
+                    alt=""
+                    className="h-20 w-20 object-cover border border-white/10"
+                  />
+                ) : (
+                  <div className="h-20 w-20 border border-dashed border-white/20 grid place-items-center text-white/30 text-[10px] uppercase">
+                    No image
+                  </div>
+                )}
+                <div className="flex-1 space-y-2">
+                  <label className="inline-flex items-center gap-2 cursor-pointer border border-white/20 px-3 py-2 text-[11px] uppercase tracking-widest hover:border-orange-500 font-inter">
+                    {uploading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5" />
+                    )}
+                    {uploading ? "Uploading..." : "Upload image"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={uploading}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleUpload(f);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {form.image_url && (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, image_url: "" })}
+                      className="block text-[11px] uppercase tracking-widest text-white/50 hover:text-red-400 font-inter"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
 
             <label className="block">
               <span className="text-xs uppercase tracking-widest text-white/60 font-inter">
