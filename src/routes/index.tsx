@@ -11,16 +11,16 @@ import { useAuth } from "@/context/AuthContext";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ALT HUB — Unrivaled Culinary Experience" },
+      { title: "ALT_HUB" },
       {
         name: "description",
         content:
           "ALT HUB crafts mouth-watering culinary masterpieces that redefine cravings. Explore our signature menu, locations, and reserve your table.",
       },
-      { property: "og:title", content: "ALT HUB — Unrivaled Culinary Experience" },
+      { property: "og:title", content: "ALT_HUB" },
       {
         property: "og:description",
-        content: "A premium culinary brand crafting dishes that redefine cravings.",
+        content: "ALT HUB crafts mouth-watering culinary masterpieces that redefine cravings. Explore our signature menu, locations, and reserve your table.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

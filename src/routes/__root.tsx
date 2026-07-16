@@ -80,18 +80,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ALT HUB — Unrivaled Culinary Experience" },
+      { title: "ALT_HUB" },
       {
         name: "description",
         content:
-          "ALT HUB crafts mouth-watering culinary masterpieces that redefine cravings.",
+          "ALT HUB crafts mouth-watering culinary masterpieces that redefine cravings. Explore our signature menu, locations, and reserve your table.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:title", content: "ALT_HUB" },
+      { name: "twitter:title", content: "ALT_HUB" },
+      { property: "og:description", content: "ALT HUB crafts mouth-watering culinary masterpieces that redefine cravings. Explore our signature menu, locations, and reserve your table." },
+      { name: "twitter:description", content: "ALT HUB crafts mouth-watering culinary masterpieces that redefine cravings. Explore our signature menu, locations, and reserve your table." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/489a2609-f768-4acf-86fc-2f940cb9afcf/id-preview-4597770c--9522c9e3-ec77-48c2-b32c-453634daf692.lovable.app-1784042663887.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/489a2609-f768-4acf-86fc-2f940cb9afcf/id-preview-4597770c--9522c9e3-ec77-48c2-b32c-453634daf692.lovable.app-1784042663887.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
         rel: "preconnect",
