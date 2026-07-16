@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, Lock, Plus, Pencil, Trash2, X } from "lucide-react";
+import { ArrowLeft, Lock, Plus, Pencil, Trash2, X, Upload, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
@@ -41,6 +41,33 @@ function AdminProductsPage() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<typeof emptyForm>(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  const handleUpload = async (file: File) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return toast.error("Please pick an image file.");
+    if (file.size > 5 * 1024 * 1024) return toast.error("Image must be under 5 MB.");
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("product-images")
+        .upload(path, file, { contentType: file.type, upsert: false });
+      if (upErr) throw upErr;
+      // Bucket is private, so mint a long-lived signed URL (10 years).
+      const { data, error } = await supabase.storage
+        .from("product-images")
+        .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+      if (error) throw error;
+      setForm((f) => ({ ...f, image_url: data.signedUrl }));
+      toast.success("Image uploaded");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const { data: products = [], isLoading } = useQuery({
     queryKey: ["admin-products"],
@@ -255,7 +282,6 @@ function AdminProductsPage() {
                 ["name", "Name", "text", true],
                 ["category", "Category", "text", true],
                 ["price", "Price (Rs.)", "number", true],
-                ["image_url", "Image URL", "text", false],
               ] as const
             ).map(([k, label, type, req]) => (
               <label key={k} className="block">
@@ -272,6 +298,55 @@ function AdminProductsPage() {
                 />
               </label>
             ))}
+
+            <div className="block">
+              <span className="text-xs uppercase tracking-widest text-white/60 font-inter">
+                Image
+              </span>
+              <div className="mt-1 flex items-center gap-3">
+                {form.image_url ? (
+                  <img
+                    src={form.image_url}
+                    alt=""
+                    className="h-20 w-20 object-cover border border-white/10"
+                  />
+                ) : (
+                  <div className="h-20 w-20 border border-dashed border-white/20 grid place-items-center text-white/30 text-[10px] uppercase">
+                    No image
+                  </div>
+                )}
+                <div className="flex-1 space-y-2">
+                  <label className="inline-flex items-center gap-2 cursor-pointer border border-white/20 px-3 py-2 text-[11px] uppercase tracking-widest hover:border-orange-500 font-inter">
+                    {uploading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5" />
+                    )}
+                    {uploading ? "Uploading..." : "Upload image"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={uploading}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleUpload(f);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {form.image_url && (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, image_url: "" })}
+                      className="block text-[11px] uppercase tracking-widest text-white/50 hover:text-red-400 font-inter"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
 
             <label className="block">
               <span className="text-xs uppercase tracking-widest text-white/60 font-inter">

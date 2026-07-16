@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
-import { ArrowLeft, CheckCircle2, Lock, Package } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Lock, Package, History } from "lucide-react";
+import { useState } from "react";
 import { fmtPrice } from "@/lib/format";
 
 export const Route = createFileRoute("/admin")({
@@ -212,10 +213,81 @@ function AdminPage() {
                   </button>
                 )}
               </div>
+
+              <OrderActivity orderId={o.id} />
             </div>
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+interface OrderEvent {
+  id: string;
+  event_type: string;
+  from_status: string | null;
+  to_status: string | null;
+  actor_name: string | null;
+  actor_id: string | null;
+  created_at: string;
+}
+
+function OrderActivity({ orderId }: { orderId: string }) {
+  const [open, setOpen] = useState(false);
+  const { data: events = [], isLoading } = useQuery({
+    queryKey: ["order-events", orderId],
+    enabled: open,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("order_events")
+        .select("*")
+        .eq("order_id", orderId)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as OrderEvent[];
+    },
+  });
+
+  return (
+    <div className="mt-4 border-t border-white/10 pt-3">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest text-white/50 hover:text-white font-inter"
+      >
+        <History className="h-3 w-3" />
+        {open ? "Hide activity" : "View activity"}
+      </button>
+      {open && (
+        <ul className="mt-3 space-y-2">
+          {isLoading && <li className="text-xs text-white/40 font-inter">Loading...</li>}
+          {!isLoading && events.length === 0 && (
+            <li className="text-xs text-white/40 font-inter">No activity yet.</li>
+          )}
+          {events.map((ev) => (
+            <li key={ev.id} className="text-xs text-white/70 font-inter flex justify-between gap-4">
+              <span>
+                {ev.event_type === "created" ? (
+                  <>Order placed{ev.to_status ? ` (${ev.to_status})` : ""}</>
+                ) : (
+                  <>
+                    Status changed{" "}
+                    <span className="text-white/50">
+                      {ev.from_status} → <span className="text-orange-400">{ev.to_status}</span>
+                    </span>
+                  </>
+                )}
+                <span className="ml-2 text-white/40">
+                  by {ev.actor_name ?? (ev.actor_id ? "admin" : "system")}
+                </span>
+              </span>
+              <span className="text-white/40 whitespace-nowrap">
+                {new Date(ev.created_at).toLocaleString()}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
