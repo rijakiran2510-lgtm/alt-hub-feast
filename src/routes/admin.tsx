@@ -291,8 +291,3 @@ function OrderActivity({ orderId }: { orderId: string }) {
     </div>
   );
 }
-        </div>
-      </div>
-    </div>
-  );
-}
