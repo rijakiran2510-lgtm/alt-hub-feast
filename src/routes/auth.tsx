@@ -6,6 +6,9 @@ import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    next: typeof s.next === "string" && s.next.startsWith("/") && !s.next.startsWith("//") ? s.next : "",
+  }),
   head: () => ({
     meta: [
       { title: "Sign In — ALT HUB" },
@@ -21,10 +24,14 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
 
   useEffect(() => {
-    if (user) navigate({ to: "/menu" });
-  }, [user, navigate]);
+    if (user) {
+      if (next) window.location.href = next;
+      else navigate({ to: "/menu" });
+    }
+  }, [user, navigate, next]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +42,7 @@ function AuthPage() {
           email: form.email,
           password: form.password,
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: next ? `${window.location.origin}${next}` : window.location.origin,
             data: { full_name: form.name, phone: form.phone },
           },
         });
