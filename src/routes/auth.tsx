@@ -42,7 +42,7 @@ function AuthPage() {
           email: form.email,
           password: form.password,
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: next ? `${window.location.origin}${next}` : window.location.origin,
             data: { full_name: form.name, phone: form.phone },
           },
         });
