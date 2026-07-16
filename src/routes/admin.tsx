@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
-import { ArrowLeft, CheckCircle2, Lock, Package } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Lock, Package, History } from "lucide-react";
+import { useState } from "react";
 import { fmtPrice } from "@/lib/format";
 
 export const Route = createFileRoute("/admin")({
