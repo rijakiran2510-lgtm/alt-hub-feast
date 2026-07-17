@@ -34,6 +34,71 @@ const emptyForm = {
   is_available: true,
 };
 
+function ImageUploadHelp() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="mt-6 border border-white/10 bg-neutral-900/50">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-white/5 transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-600/20">
+            <HelpCircle className="h-4 w-4 text-orange-500" />
+          </div>
+          <div>
+            <h3 className="font-inter text-sm font-medium text-white">How image uploads work</h3>
+            <p className="text-xs text-white/50 font-inter">Only admins can upload product images.</p>
+          </div>
+        </div>
+        {open ? (
+          <ChevronUp className="h-4 w-4 text-white/60" />
+        ) : (
+          <ChevronDown className="h-4 w-4 text-white/60" />
+        )}
+      </button>
+
+      {open && (
+        <div className="border-t border-white/10 px-4 py-4">
+          <ul className="space-y-3 text-sm text-white/80 font-inter">
+            <li className="flex items-start gap-3">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-orange-500" />
+              <span>
+                <strong className="text-white">Admin-only.</strong> You must have the{" "}
+                <code className="rounded bg-white/10 px-1 py-0.5 text-orange-400">admin</code>{" "}
+                role to upload images. If you do not see the upload button, contact an existing admin.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <ImageIcon className="mt-0.5 h-4 w-4 shrink-0 text-orange-500" />
+              <span>
+                <strong className="text-white">Add or edit a product.</strong> Open any product form
+                and click{" "}
+                <strong className="text-white">Upload image</strong>. Choose a JPG, PNG, or WEBP file
+                under 5 MB.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <FileWarning className="mt-0.5 h-4 w-4 shrink-0 text-orange-500" />
+              <span>
+                <strong className="text-white">Storage is private.</strong> Images are stored in a
+                private bucket. ALT HUB automatically creates a long-lived signed URL so the image
+                displays on the menu and home page.
+              </span>
+            </li>
+          </ul>
+          <p className="mt-3 text-xs text-white/40 font-inter">
+            Tip: If an image stops loading after a long time, regenerate it by re-uploading the same
+            file.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function AdminProductsPage() {
   const { user, isAdmin, loading } = useAuth();
   const navigate = useNavigate();
