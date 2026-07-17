@@ -1,11 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, Lock, Plus, Pencil, Trash2, X, Upload, Loader2 } from "lucide-react";
+import { ArrowLeft, Lock, Plus, Pencil, Trash2, X, Upload, Loader2, HelpCircle, ChevronDown, ChevronUp, ShieldCheck, ImageIcon, FileWarning } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 import { fmtPrice } from "@/lib/format";
+
 
 export const Route = createFileRoute("/admin/products")({
   head: () => ({
