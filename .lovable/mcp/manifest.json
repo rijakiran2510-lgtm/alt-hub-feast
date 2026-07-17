@@ -85,6 +85,71 @@
           ]
         },
         "outputSchema": null
+      },
+      {
+        "name": "confirm_order",
+        "title": "Confirm order",
+        "description": "Admin-only: mark a Pending order as Confirmed. The status change is recorded in the order activity log automatically.",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The order UUID to confirm."
+            },
+            "note": {
+              "description": "Optional note recorded in the activity log.",
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "required": [
+            "order_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "cancel_order",
+        "title": "Cancel order",
+        "description": "Admin-only: cancel an order that has not yet been delivered or completed. A reason is recorded in the order activity log.",
+        "annotations": {
+          "readOnlyHint": false,
+          "idempotentHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The order UUID to cancel."
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "description": "Reason for cancellation, recorded in the activity log."
+            }
+          },
+          "required": [
+            "order_id",
+            "reason"
+          ]
+        },
+        "outputSchema": null
       }
     ]
   }

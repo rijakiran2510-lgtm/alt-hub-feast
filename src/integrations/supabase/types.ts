@@ -235,7 +235,12 @@ export type Database = {
     }
     Enums: {
       app_role: "user" | "admin"
-      order_status: "Pending" | "Confirmed" | "Out for Delivery" | "Completed"
+      order_status:
+        | "Pending"
+        | "Confirmed"
+        | "Out for Delivery"
+        | "Completed"
+        | "Cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -364,7 +369,13 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["user", "admin"],
-      order_status: ["Pending", "Confirmed", "Out for Delivery", "Completed"],
+      order_status: [
+        "Pending",
+        "Confirmed",
+        "Out for Delivery",
+        "Completed",
+        "Cancelled",
+      ],
     },
   },
 } as const
