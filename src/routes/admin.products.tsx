@@ -259,6 +259,8 @@ function AdminProductsPage() {
           </button>
         </div>
 
+        <ImageUploadHelp />
+
         <div className="mt-8 space-y-10">
           {isLoading && <p className="text-white/50 font-inter">Loading...</p>}
           {Object.entries(byCategory).map(([cat, items]) => (
