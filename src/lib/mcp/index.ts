@@ -2,6 +2,8 @@ import { auth, defineMcp } from "@lovable.dev/mcp-js";
 import listMenu from "./tools/list-menu";
 import listMyOrders from "./tools/list-my-orders";
 import getOrder from "./tools/get-order";
+import confirmOrder from "./tools/confirm-order";
+import cancelOrder from "./tools/cancel-order";
 
 // OAuth issuer must be the direct Supabase host — publish rewrites SUPABASE_URL
 // to the .lovable.cloud proxy, which mcp-js rejects on issuer mismatch.
