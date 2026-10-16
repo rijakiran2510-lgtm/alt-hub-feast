@@ -330,15 +330,43 @@ function AdminProductsPage() {
                     className="flex flex-wrap items-center justify-between gap-4 bg-neutral-900 border border-white/10 px-4 py-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      {p.image_url ? (
-                        <img
-                          src={p.image_url}
-                          alt=""
-                          className="h-12 w-12 object-cover shrink-0"
+                      <label
+                        title={p.image_url ? "Click or drop to change picture" : "Click or drop to add picture"}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          const f = e.dataTransfer.files?.[0];
+                          if (f) quickUpload(p, f);
+                        }}
+                        className="group relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden border border-dashed border-white/20 hover:border-orange-500"
+                      >
+                        {p.image_url ? (
+                          <img src={p.image_url} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          <div className="grid h-full w-full place-items-center bg-white/5 text-[9px] uppercase tracking-widest text-white/50 font-inter text-center">
+                            <Upload className="h-4 w-4 text-orange-500" />
+                            Add
+                          </div>
+                        )}
+                        <div className={`absolute inset-0 grid place-items-center bg-black/60 transition-opacity ${rowUploading === p.id ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
+                          {rowUploading === p.id ? (
+                            <Loader2 className="h-5 w-5 animate-spin text-orange-500" />
+                          ) : (
+                            <Upload className="h-5 w-5 text-white" />
+                          )}
+                        </div>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          disabled={rowUploading === p.id}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) quickUpload(p, f);
+                            e.target.value = "";
+                          }}
                         />
-                      ) : (
-                        <div className="h-12 w-12 bg-white/5 shrink-0" />
-                      )}
+                      </label>
                       <div className="min-w-0">
                         <div className="font-inter text-sm text-white font-medium truncate">
                           {p.name}{" "}
