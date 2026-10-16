@@ -78,7 +78,7 @@ function MenuPage() {
                 <User className="h-3.5 w-3.5" /> Sign out
               </button>
             ) : (
-              <Link to="/auth" className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/70 hover:text-white font-inter">
+              <Link to="/auth" search={{ next: "" }} className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/70 hover:text-white font-inter">
                 <User className="h-3.5 w-3.5" /> Sign in
               </Link>
             )}

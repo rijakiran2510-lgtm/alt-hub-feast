@@ -96,6 +96,7 @@ function AdminPage() {
             {!user && (
               <Link
                 to="/auth"
+                search={{ next: "" }}
                 className="bg-orange-600 px-5 py-2.5 text-xs uppercase tracking-widest text-white hover:bg-orange-700 font-inter"
               >
                 Sign in
