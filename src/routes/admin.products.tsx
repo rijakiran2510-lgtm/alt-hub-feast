@@ -108,6 +108,19 @@ function AdminProductsPage() {
   const [form, setForm] = useState<typeof emptyForm>(emptyForm);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const toggleAvailable = async (p: Product) => {
+    const { error } = await supabase
+      .from("products")
+      .update({ is_available: !p.is_available })
+      .eq("id", p.id);
+    if (error) return toast.error(error.message);
+    toast.success(p.is_available ? "Hidden from menu" : "Shown on menu");
+    qc.invalidateQueries({ queryKey: ["admin-products"] });
+    qc.invalidateQueries({ queryKey: ["products"] });
+    qc.invalidateQueries({ queryKey: ["home-products"] });
+  };
 
   const handleUpload = async (file: File) => {
     if (!file) return;
@@ -230,10 +243,13 @@ function AdminProductsPage() {
     );
   }
 
-  const byCategory = products.reduce<Record<string, Product[]>>((acc, p) => {
-    (acc[p.category] ??= []).push(p);
-    return acc;
-  }, {});
+  const q = search.trim().toLowerCase();
+  const byCategory = products
+    .filter((p) => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
+    .reduce<Record<string, Product[]>>((acc, p) => {
+      (acc[p.category] ??= []).push(p);
+      return acc;
+    }, {});
 
   return (
     <div className="min-h-screen bg-neutral-950 text-white px-6 py-10 sm:px-10">
@@ -260,6 +276,14 @@ function AdminProductsPage() {
         </div>
 
         <ImageUploadHelp />
+
+        <input
+          type="search"
+          placeholder="Search products or categories..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="mt-6 w-full bg-neutral-900 border border-white/10 px-4 py-3 text-sm text-white font-inter focus:border-orange-500 focus:outline-none"
+        />
 
         <div className="mt-8 space-y-10">
           {isLoading && <p className="text-white/50 font-inter">Loading...</p>}
