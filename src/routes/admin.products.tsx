@@ -327,6 +327,12 @@ function AdminProductsPage() {
                         {fmtPrice(p.price)}
                       </span>
                       <button
+                        onClick={() => toggleAvailable(p)}
+                        className={`px-2.5 py-1.5 text-[10px] uppercase tracking-widest border font-inter ${p.is_available ? "border-green-500/40 text-green-400" : "border-yellow-500/40 text-yellow-400"}`}
+                      >
+                        {p.is_available ? "On menu" : "Hidden"}
+                      </button>
+                      <button
                         onClick={() => openEdit(p)}
                         className="p-2 border border-white/20 hover:border-orange-500"
                         aria-label="Edit"
