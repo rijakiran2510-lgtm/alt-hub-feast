@@ -108,6 +108,19 @@ function AdminProductsPage() {
   const [form, setForm] = useState<typeof emptyForm>(emptyForm);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const toggleAvailable = async (p: Product) => {
+    const { error } = await supabase
+      .from("products")
+      .update({ is_available: !p.is_available })
+      .eq("id", p.id);
+    if (error) return toast.error(error.message);
+    toast.success(p.is_available ? "Hidden from menu" : "Shown on menu");
+    qc.invalidateQueries({ queryKey: ["admin-products"] });
+    qc.invalidateQueries({ queryKey: ["products"] });
+    qc.invalidateQueries({ queryKey: ["home-products"] });
+  };
 
   const handleUpload = async (file: File) => {
     if (!file) return;
@@ -230,10 +243,13 @@ function AdminProductsPage() {
     );
   }
 
-  const byCategory = products.reduce<Record<string, Product[]>>((acc, p) => {
-    (acc[p.category] ??= []).push(p);
-    return acc;
-  }, {});
+  const q = search.trim().toLowerCase();
+  const byCategory = products
+    .filter((p) => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q))
+    .reduce<Record<string, Product[]>>((acc, p) => {
+      (acc[p.category] ??= []).push(p);
+      return acc;
+    }, {});
 
   return (
     <div className="min-h-screen bg-neutral-950 text-white px-6 py-10 sm:px-10">
@@ -260,6 +276,14 @@ function AdminProductsPage() {
         </div>
 
         <ImageUploadHelp />
+
+        <input
+          type="search"
+          placeholder="Search products or categories..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="mt-6 w-full bg-neutral-900 border border-white/10 px-4 py-3 text-sm text-white font-inter focus:border-orange-500 focus:outline-none"
+        />
 
         <div className="mt-8 space-y-10">
           {isLoading && <p className="text-white/50 font-inter">Loading...</p>}
@@ -302,6 +326,12 @@ function AdminProductsPage() {
                       <span className="font-inter font-semibold text-orange-500 text-sm">
                         {fmtPrice(p.price)}
                       </span>
+                      <button
+                        onClick={() => toggleAvailable(p)}
+                        className={`px-2.5 py-1.5 text-[10px] uppercase tracking-widest border font-inter ${p.is_available ? "border-green-500/40 text-green-400" : "border-yellow-500/40 text-yellow-400"}`}
+                      >
+                        {p.is_available ? "On menu" : "Hidden"}
+                      </button>
                       <button
                         onClick={() => openEdit(p)}
                         className="p-2 border border-white/20 hover:border-orange-500"
@@ -369,50 +399,66 @@ function AdminProductsPage() {
 
             <div className="block">
               <span className="text-xs uppercase tracking-widest text-white/60 font-inter">
-                Image
+                Product picture
               </span>
-              <div className="mt-1 flex items-center gap-3">
+              <label
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const f = e.dataTransfer.files?.[0];
+                  if (f) handleUpload(f);
+                }}
+                className="mt-1 flex cursor-pointer items-center gap-4 border-2 border-dashed border-white/20 p-3 hover:border-orange-500 transition-colors"
+              >
                 {form.image_url ? (
-                  <img
-                    src={form.image_url}
-                    alt=""
-                    className="h-20 w-20 object-cover border border-white/10"
-                  />
+                  <img src={form.image_url} alt="" className="h-20 w-20 object-cover shrink-0" />
                 ) : (
-                  <div className="h-20 w-20 border border-dashed border-white/20 grid place-items-center text-white/30 text-[10px] uppercase">
-                    No image
+                  <div className="h-20 w-20 shrink-0 grid place-items-center bg-white/5">
+                    {uploading ? (
+                      <Loader2 className="h-6 w-6 animate-spin text-orange-500" />
+                    ) : (
+                      <ImageIcon className="h-6 w-6 text-white/40" />
+                    )}
                   </div>
                 )}
-                <div className="flex-1 space-y-2">
-                  <label className="inline-flex items-center gap-2 cursor-pointer border border-white/20 px-3 py-2 text-[11px] uppercase tracking-widest hover:border-orange-500 font-inter">
-                    {uploading ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Upload className="h-3.5 w-3.5" />
-                    )}
-                    {uploading ? "Uploading..." : "Upload image"}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      disabled={uploading}
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) handleUpload(f);
-                        e.target.value = "";
-                      }}
-                    />
-                  </label>
-                  {form.image_url && (
-                    <button
-                      type="button"
-                      onClick={() => setForm({ ...form, image_url: "" })}
-                      className="block text-[11px] uppercase tracking-widest text-white/50 hover:text-red-400 font-inter"
-                    >
-                      Remove
-                    </button>
-                  )}
+                <div className="font-inter text-sm">
+                  <div className="flex items-center gap-2 text-white">
+                    <Upload className="h-4 w-4 text-orange-500" />
+                    {uploading ? "Uploading..." : form.image_url ? "Change picture" : "Upload picture"}
+                  </div>
+                  <p className="mt-1 text-xs text-white/50">
+                    Click to choose from your device, or drag & drop. JPG/PNG/WEBP, max 5 MB.
+                  </p>
                 </div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  disabled={uploading}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleUpload(f);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              <div className="mt-2 flex items-center gap-2">
+                <input
+                  type="url"
+                  placeholder="...or paste an image link (optional)"
+                  value={form.image_url}
+                  onChange={(e) => setForm({ ...form, image_url: e.target.value })}
+                  className="flex-1 bg-transparent border border-white/20 px-3 py-2 text-xs text-white font-inter focus:border-orange-500 focus:outline-none"
+                />
+                {form.image_url && (
+                  <button
+                    type="button"
+                    onClick={() => setForm({ ...form, image_url: "" })}
+                    className="text-[11px] uppercase tracking-widest text-white/50 hover:text-red-400 font-inter"
+                  >
+                    Remove
+                  </button>
+                )}
               </div>
             </div>
 
